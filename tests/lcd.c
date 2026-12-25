@@ -5,8 +5,6 @@
 #define SOLSTICE 1
 #define UI_TEST_NO_MAIN
 #define EC_LCD_TEST
-#define __attribute__(x)
-#include "eclipse_lcd.h"
 #include "ui_test.c"
 
 static uint32_t so_w,so_r;
