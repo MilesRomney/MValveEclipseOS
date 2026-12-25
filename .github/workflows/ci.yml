@@ -37,6 +37,8 @@ jobs:
           docker rm "$id"
       - name: Firmware
         run: ./build.sh
+      - name: Four-bank stress and keyboard test
+        run: sh tests/solstice.sh
       - uses: actions/upload-artifact@v4
         with:
           name: solstice-experimental

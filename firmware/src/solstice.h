@@ -21,11 +21,11 @@ static void solar_key(uint32_t k)
     else if (k == 4) b->on = 0;
     else if (k == 5) { if (b->cents > -99) b->cents--; }
     else if (k == 6) { if (b->cents < 99) b->cents++; }
-    else if (k == 7) {
+    else if (k == 26) {
         for (k = 0; k < 4; ++k) solar[k].on = 0;
     } else if (k < 27) {
-        b->on = !(b->on && b->key == k - 8);
-        b->key = (uint8_t)(k - 8);
+        b->on = !(b->on && b->key == k - 7);
+        b->key = (uint8_t)(k - 7);
     }
 }
 

@@ -1345,7 +1345,7 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"DIRGE", FELUCCA_VERSION, "on Felucca by", "H\xFCgelton Instruments"};
+static const char *const SPLASH_LINES[] = {"SOLSTICE", FELUCCA_VERSION, "on Felucca by", "H\xFCgelton Instruments"};
 /* a band of two lines, h tall, at y on the screen: the first line's top at ly; the two lines' capitals declared
  * against al0..al1 (mode: AL_V the band centred there, AL_B the last baseline on al1) */
 /* DIRGE: the square is the background inside a 2 px THEME frame (a coffin lid, not a card), the name in THEME, the

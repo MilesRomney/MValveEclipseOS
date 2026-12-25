@@ -73,7 +73,7 @@ static const char *help_page(void)
     uint32_t i;
     const char *t;
     if (ui.home)
-        return home_levels() ? H_LEVELS : H_HOME;
+        return "[HOME]G5 RELEASE ALL";
     if (grid_on() && !detail_on())
         return H_GRID;
     t = cur_page()->title;
