@@ -113,6 +113,9 @@ static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
 #ifdef UI_FILL_HOOK
     UI_FILL_HOOK(x, y, w, h);                     /* (tests/ui_render.c: what a fill covers is gone) */
 #endif
+#ifdef EC_LCD_TEST
+    mirror_draw(x,y,w,h,0,c);
+#endif
     for (j = 0; j < h && y + j < 240u; j++)
         for (i = 0; i < w && x + i < 240u; i++)
             host_put((y + j) * 240u + x + i, (uint16_t)((c >> 8) | (c << 8)));
@@ -136,6 +139,9 @@ static uint32_t host_blit_rows;                    /* rows blitted (what a frame
 static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *p)
 {
     uint32_t i, j;
+#ifdef EC_LCD_TEST
+    mirror_draw(x,y,w,h,p,0);
+#endif
     host_blit_rows += h;
     for (j = 0; j < h && y + j < 240u; j++)
         for (i = 0; i < w && x + i < 240u; i++) host_put((y + j) * 240u + x + i, p[j * w + i]);

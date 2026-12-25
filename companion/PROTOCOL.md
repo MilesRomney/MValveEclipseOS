@@ -32,3 +32,23 @@ Buttons from bit zero are FX, SCL, ENV, LFO, EDIT, GLO, HOME, SAVE, ARP, SEQ, PL
 | 22–61 | Four 10-byte records with gate, pitch, cents+99[2], level, pan, speed, air, filter, orbit phase |
 | 62–63 | Reverb type and size |
 | 64 onward | Page and engine, each a NUL-terminated ASCII string |
+
+## Live LCD extension (ECLIPSE 0.3)
+
+    F0 7D 46 4C 6F op F7
+    F0 7D 46 4C 6F sequence reset [bytes...] F7
+
+The Mac requests a full refresh with op 2 and renews with op 1 every ~770 ms in spare edit slots. The device stops capturing after 2.4 seconds without renewal. Sequence increments modulo 128, including empty keepalives. Reset 1 starts a new image with black pixels, a zeroed palette and no unfinished drawing. Reset 0 continues the stream. Discard incomplete state and request a refresh on a sequence gap or invalid data.
+
+The firmware observes LCD writes, suppresses unchanged strips and queues compressed bytes in 16 KiB. USB packets carry up to 88 bytes of the stream, split at any byte. The main loop retries a full redraw on overflow. The audio interrupt does no encoding.
+
+Each rectangle starts with five bytes. The first four hold the low seven bits of x, y, width and height. Bits 0–3 of byte five supply their respective high bits. Decode exactly width × height pixels in row order.
+
+| Token | Decoding |
+| --- | --- |
+| 0–63 | One pixel from this palette index |
+| 64–67 | One RGB565 pixel. Low two token bits give the top two color bits. Two following 7-bit bytes supply bits 13–7 and 6–0. Cache at the high six bits of the low 32 bits of color × 2654435761. |
+| 68–126 | Repeat the previous pixel a further token − 67 times |
+| 127 | Three following 7-bit bytes, least significant group first, give the total run length including the preceding pixel. |
+
+The palette persists across rectangles. The first pixel of each rectangle must use a palette index or literal.

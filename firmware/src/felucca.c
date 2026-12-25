@@ -31,7 +31,7 @@
 #define FELUCCA_UART 1           /* TRS MIDI IN on UART1 / PH8 */
 #endif
 #ifndef FELUCCA_ID
-#define FELUCCA_ID "FM-1_602"    /* package identity (build.py: the .fwsc marker string); DIRGE: FM-1_6XY */
+#define FELUCCA_ID "FM-1_603"    /* package identity (build.py: the .fwsc marker string); DIRGE: FM-1_6XY */
 #endif
 #ifndef FELUCCA_CPU2
 #define FELUCCA_CPU2 1           /* 1 (1.6.1): the second core is built in and renders some parts when MENU > SYSTEM >
@@ -42,7 +42,7 @@
 #define FM1_CPU1_USED FELUCCA_CPU2   /* hal/fm1_sys.h: the second core is built in; every reset holds it first (its
                                       * waiting loop is in RAM the ROM and the SPL use at boot) */
 #ifndef FELUCCA_VERSION
-#define FELUCCA_VERSION "v0.2"   /* shown in the menu, the console and the editor; build.py --release X.Y. DIRGE's, on
+#define FELUCCA_VERSION "v0.3"   /* shown in the menu, the console and the editor; build.py --release X.Y. DIRGE's, on
                                  * Felucca 1.6.1 */
 #endif
 #if FELUCCA_OTA && !FELUCCA_FLASH
@@ -70,6 +70,11 @@
 
 /* ----------------------------------------------------- base, display --- */
 #include "libc.c"
+#if defined(ECLIPSE_LINK) && FELUCCA_OTA
+#include "eclipse_lcd.h"
+#else
+#define mirror_draw(...) ((void)0)
+#endif
 #include "lcd.c"
 #include "gfx.c"
 

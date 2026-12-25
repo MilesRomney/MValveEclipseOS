@@ -2,7 +2,7 @@
 
 An instrument launcher and macOS control surface for the M-VAVE FM-1. The synth runs the audio engine. The Mac adds a live panel, per-bank controls, scene storage, optional USB monitoring and a local firmware library.
 
-**Experimental v0.2** · FM-1 only · Device identity `FM-1_602` · USB name `Felucca`
+**Experimental v0.3** · FM-1 only · Device identity `FM-1_603` · USB name `Felucca`
 
 ## Play without the Mac
 
@@ -34,7 +34,7 @@ open build/Eclipse.app
 
 Keep the ad-hoc signed app in the checkout's build folder. The firmware installer uses that checkout's Python environment. The app connects to a single Felucca MIDI pair and checks for the ECLIPSE extension. Quit other MIDI editors while attached.
 
-* **Panel** — click or hold buttons and keys, scroll up or down over any knob, or drag vertically. Physical presses light up their counterparts. The knob at MASTER controls Mac monitoring gain. Its tooltip shows the physical gain, which remains under hardware control. The display reconstructs key status, page, track, DSP, tempo and SOLSTICE data from telemetry. It does not stream LCD pixels.
+* **Panel** — click or hold buttons and keys, scroll up or down over any knob, or drag vertically. Physical presses light up their counterparts. The knob at MASTER controls Mac monitoring gain. Its tooltip shows the physical gain, which remains under hardware control. With v0.3 on both ends, the display mirrors the FM-1’s 240 × 240 LCD over USB, including menus and graphics. Click the screen to enlarge it and press Escape to close. The mirror can lag during large redraws. With v0.2 firmware, the panel shows a status summary.
 * **Shift** — hold to reveal the SOLSTICE key map. Hover over a control for help or click Hints to keep the map visible.
 * **Banks** — select a pitch, toggle the bank and change fine tuning, level, stereo position, modulation speed, noise and filter offset. Mass, Drift, Light and Space affect the whole instrument. Freeze selects VAULT at infinite size. Click again to let it decay.
 * **Scenes** — save the four banks, macro controls, selection and reverb locally in the app. Recalling a scene can start sound. Wait for the settings to settle before playing. This does not back up a whole project or device.
@@ -49,7 +49,7 @@ The installer asks for confirmation, checks the model and supported loader or st
 
 [Build the firmware](BUILDING.md) · [USB protocol](companion/PROTOCOL.md) · [Upstream controls](MANUAL.md) · [CI](https://github.com/MilesRomney/MValveEclipseOS/actions)
 
-After generating the headers, run `sh tests/eclipse.sh` to exercise the audio path, 3-second launcher, normal settings hold, mode selection and cancellation. The [SOLSTICE UI audit](SOLSTICE.md) is also available.
+After generating the headers, run `sh tests/eclipse.sh` with Node.js installed to exercise the audio path, 3-second launcher, normal settings hold, mode selection, cancellation, dial scrolling and pixel-for-pixel LCD mirroring. The [SOLSTICE UI audit](SOLSTICE.md) is also available.
 
 ## Lineage
 

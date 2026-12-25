@@ -98,3 +98,9 @@ dialog::backdrop{background:#090909aa}dialog .row{justify-content:end;margin-top
 @media(max-width:1060px){.rev{display:none}.bank{padding:9px}.effects{gap:5px}.banktop{gap:3px}#stat{font-size:9px}.effects select{min-width:65px}header{gap:6px}nav{margin:0}}
 .dial:hover i{box-shadow:0 0 0 1px var(--gold),0 0 10px #ffa95f55}
 .dial:hover small{color:var(--gold)}
+.bezel{grid-template:minmax(0,1fr)/minmax(0,1fr);min-height:0}
+#liveLCD{display:grid;place-items:center;min-height:0;min-width:0;padding:0;border:0;background:#080909;cursor:zoom-in;container-type:size}
+#pixels{width:min(100cqw,100cqh);height:auto;display:block}
+#zoom{padding:18px;max-width:none;width:min(516px,80vh,85vw)}
+#zoom .row{margin:0 0 14px}
+#largeLCD{width:100%;display:block;image-rendering:pixelated}

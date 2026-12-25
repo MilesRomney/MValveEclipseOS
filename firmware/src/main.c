@@ -313,7 +313,13 @@ static void fm1_main(void)
         autosave_poll();                              /* (1.2) the music, stopped and idle: project.c */
         felucca_dbg.stage = 2;
         ui_leds();
+#if defined(ECLIPSE_LINK) && FELUCCA_OTA
+        mirror_before_frame();
+#endif
         ui_draw();
+#if defined(ECLIPSE_LINK) && FELUCCA_OTA
+        if (mirror.start) mirror.ping=1; /* black even when the LCD is asleep */
+#endif
         felucca_dbg.stage = 9;
         while (fm1_ms - m < 15u) {                               /* ~60 UI frames/s at most */
             ui_input();

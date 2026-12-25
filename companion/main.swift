@@ -11,6 +11,7 @@ final class Link {
     var client:MIDIClientRef=0, input:MIDIPortRef=0, output:MIDIPortRef=0
     var src:MIDIEndpointRef=0, dest:MIDIEndpointRef=0
     var data=[UInt8]()
+    var display:([UInt8])->Void = {_ in}
     var receive:([UInt8])->Void = {_ in}
     init() {
         MIDIClientCreateWithBlock("Eclipse" as CFString,&client){ [weak self] _ in
@@ -19,14 +20,14 @@ final class Link {
         MIDIOutputPortCreate(client,"Panel Out" as CFString,&output)
         MIDIInputPortCreateWithBlock(client,"Panel In" as CFString,&input){ [weak self] list,_ in
             var bytes=[UInt8]()
-            withUnsafePointer(to:list.pointee.packet) { first in
-                var p=first
-                for _ in 0..<list.pointee.numPackets {
-                    let n=Int(p.pointee.length)
-                    let address=UnsafeRawPointer(p).advanced(by:10).assumingMemoryBound(to:UInt8.self)
-                    bytes.append(contentsOf:UnsafeBufferPointer(start:address,count:n))
-                    p=UnsafePointer(MIDIPacketNext(p))
-                }
+            // Walk the original variable-length list, including coalesced LCD packets.
+            let first=MemoryLayout<MIDIPacketList>.offset(of: \MIDIPacketList.packet)!
+            var p=UnsafeRawPointer(list).advanced(by:first).assumingMemoryBound(to:MIDIPacket.self)
+            for _ in 0..<list.pointee.numPackets {
+                let n=Int(p.pointee.length)
+                let address=UnsafeRawPointer(p).advanced(by:10).assumingMemoryBound(to:UInt8.self)
+                bytes.append(contentsOf:UnsafeBufferPointer(start:address,count:n))
+                p=UnsafePointer(MIDIPacketNext(p))
             }
             let copy=bytes
             DispatchQueue.main.async { self?.accept(copy) }
@@ -54,13 +55,14 @@ final class Link {
             if b==240 { data=[b] }
             else if b==247 {
                 if data.count>=71 && data.starts(with:[240,125,70,76,110,1]) {receive(Array(data.dropFirst(5)))}
+                if (7...95).contains(data.count) && data.starts(with:[240,125,70,76,111]) {display(Array(data.dropFirst(5)))}
                 data=[]
             } else if b<128 && !data.isEmpty && data.count<180 {data.append(b)}
         }
     }
-    func send(_ a:[UInt8]) {
+    func send(_ a:[UInt8],command:UInt8=110) {
         guard dest != 0, a.count<=8, a.allSatisfy({$0<128}) else {return}
-        let msg:[UInt8]=[240,125,70,76,110]+a+[247]
+        let msg:[UInt8]=[240,125,70,76,command]+a+[247]
         var list=MIDIPacketList()
         let p=MIDIPacketListInit(&list)
         _ = MIDIPacketListAdd(&list,MemoryLayout<MIDIPacketList>.size,p,0,msg.count,msg)
@@ -137,6 +139,8 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKScriptMessageH
     var last=Date.distantPast, tick=0, ready=false, installing=false
     var keys=0, buttons=0, releaseAttempts=0
     var hoveredDial:Int?
+    var lcdPackets=[[UInt8]]()
+    var lcdReset=true, lcdNext=0
     var visibleFrame=[UInt8]()
     var rendered=Date.distantPast
     var queue=[[UInt8]]()
@@ -164,6 +168,11 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKScriptMessageH
         menu.addItem(item);item.submenu=app
         app.addItem(withTitle:"Quit Eclipse",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         NSApp.mainMenu=menu;NSApp.activate(ignoringOtherApps:true)
+        midi.display={ [weak self] packet in
+            guard let self=self,self.ready,self.active else{return}
+            if self.lcdPackets.count<512 {self.lcdPackets.append(packet)}
+            else {self.lcdPackets=[];self.lcdReset=true}
+        }
         midi.receive={ [weak self] state in
             guard let self=self else{return}
             self.last=Date()
@@ -193,10 +202,14 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKScriptMessageH
         guard ready && !installing else{return}
         tick+=1
         if !active {
-            reset();releaseAttempts=0
+            reset();releaseAttempts=0;lcdReset=true;lcdNext=0;lcdPackets=[]
             if audio.requested {audio.stop()}
             if tick%20==0 { midi.connect();midi.send([]);emit("offline",midi.dest != 0) }
             return
+        }
+        if !lcdPackets.isEmpty {
+            emit("lcd",lcdPackets)
+            lcdPackets.removeAll(keepingCapacity:true)
         }
         if tick%2==0 {
             midi.send([0,UInt8(buttons&127),UInt8((buttons>>7)&127),UInt8(keys&127),UInt8((keys>>7)&127),UInt8((keys>>14)&127),UInt8((keys>>21)&127),audio.live ? 1 : 0])
@@ -204,6 +217,10 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKScriptMessageH
             midi.send([6]); releaseAttempts-=1
             if releaseAttempts==0 {emit("notice","Release sent. Check the bank lights.")}
         } else if !queue.isEmpty {midi.send(queue.removeFirst())}
+        else if tick>=lcdNext {
+            midi.send([lcdReset ? 2 : 1],command:111)
+            lcdReset=false;lcdNext=tick+32
+        }
         if tick%8==0 {emit("audio",audio.live ? "mac" : audio.requested ? "starting" : "device")}
     }
     func windowDidResignKey(_ notification:Notification){reset();emit("shift",false)}
@@ -221,7 +238,8 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKScriptMessageH
         guard message.frameInfo.isMainFrame,let m=message.body as? [String:Any],let type=m["type"] as? String else{return}
         let a=m["v"] as? [Int] ?? []
         switch type {
-        case "ready": ready=true;list();midi.send([])
+        case "ready": ready=true;lcdReset=true;lcdNext=0;list();midi.send([])
+        case "redraw": lcdReset=true;lcdNext=0
         case "refresh": list()
         case "mask" where a.count==2 && active: buttons=a[0]&16383;keys=a[1]&0x7ffffff
         case "release" where active:

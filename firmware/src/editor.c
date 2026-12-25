@@ -426,6 +426,7 @@ static int ed_args_ok(uint32_t cmd, const uint8_t *a, uint32_t n)
 
 #ifdef ECLIPSE_LINK
 #include "eclipse_link.h"
+#include "eclipse_stream.h"
 #endif
 static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0 and F7 */
 {
@@ -443,6 +444,7 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         autosave_hold();                                /* (a transfer: no autosave meanwhile, project.c) */
     ed_begin(cmd);
 #ifdef ECLIPSE_LINK
+    if (cmd == 111 && na == 1) { mirror_request(a[0]); return; }
     if (cmd == 110) { eclipse_link(a, na); return; }
 #endif
     if (ed_ui_handle(cmd, a, na)) { ed_send(); return; }
@@ -917,6 +919,9 @@ static void ed_service(void)
 {
     const uint8_t *p;
     uint32_t n;
+#ifdef ECLIPSE_LINK
+    mirror_drain();
+#endif
     ed_sync();                                             /* v2 pushes (while watched) */
     if (!ota_frame_get(&p, &n) || n < 4u || p[0] != ED_HDR0 || p[1] != ED_HDR1 || p[2] != ED_HDR2)
         return;

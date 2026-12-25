@@ -76,6 +76,7 @@ static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
     if (y + h > 240u)
         h = 240u - y;
     lcd_sync();
+    mirror_draw(x,y,w,h,0,c);
     k = 240u / w * w;                       /* whole rows per transfer (narrow fills: one DMA) */
     for (i = 0; i < k; i++)
         lcd_fillbuf[i] = (uint16_t)sw;
@@ -93,6 +94,7 @@ static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
         return;
     lcd_window(x, y, x + w - 1u, y + h - 1u);
     lcd_data(px, w * h * 2u);
+    mirror_draw(x,y,w,h,px,0);
 }
 
 /* ST7789V init: reset, then 16-bit colour, scan direction and IPS inversion;
@@ -142,6 +144,7 @@ static void lcd_power(uint32_t s)
     else if (s == 2u)
         lcd_cmd(0x29);                             /* DISPON */
     else {
+        mirror_draw(0,0,240,240,0,0);
         lcd_cmd(0x28);                             /* DISPOFF */
         lcd_cmd(0x10);                             /* SLPIN */
     }

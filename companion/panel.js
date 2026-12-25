@@ -161,7 +161,7 @@ function paint(f){
  const count=[0,1,2,3].filter(j=>d[22+10*j]).length
  $('counter').textContent=count+' sounding'
  $('context').textContent='FM-1   /   '+page+'   ·   Track '+(1+d[7])+'   ·   '+engine
- $('head').textContent='T'+(d[7]+1)+'   '+(d[15]?'▶':'■')+' '+bpm
+ $('head').textContent='Summary · T'+(d[7]+1)+'   '+(d[15]?'▶':'■')+' '+bpm
  $('lcdValues').textContent=d[16]?d.slice(18,22).join(' '):page
  $('lcdName').textContent=d[2]?'› '+names[d[3]].toUpperCase():d[16]?'SOLSTICE':engine
  if(!$('lcdBanks').childElementCount)for(let j=0;j<4;j++)$('lcdBanks').append(document.createElement('span'))
@@ -239,14 +239,54 @@ $('recall').onchange=e=>{
    for(let j=0;j<4;j++)control(j,0,f[22+j*10])
  })
 }
+const screenLCD=new EclipseLCD()
+const smallLCD=$('pixels').getContext('2d'),largeLCD=$('largeLCD').getContext('2d')
+const bitmap=smallLCD.createImageData(240,240)
+let lcdTimeout,redrawing=false
+function hideScreen(){
+ clearTimeout(lcdTimeout)
+ screenLCD.reset()
+ $('zoom').close()
+ $('liveLCD').hidden=true
+ $('lcd').hidden=false
+}
+function screenPackets(packets){
+ let dirty=false
+ for(const packet of packets){
+  if(redrawing && packet[1]!==1)continue
+  redrawing=false
+  if(!screenLCD.packet(packet)){
+   redrawing=true
+   hideScreen()
+   post('redraw')
+   return
+  }
+  dirty ||= packet.length>2 || packet[1]===1
+ }
+ clearTimeout(lcdTimeout)
+ lcdTimeout=setTimeout(()=>{hideScreen();post('redraw')},2800)
+ if(!dirty)return
+ screenLCD.rgba(bitmap.data)
+ smallLCD.putImageData(bitmap,0,0)
+ if($('zoom').open)largeLCD.putImageData(bitmap,0,0)
+ $('lcd').hidden=true
+ $('liveLCD').hidden=false
+}
+$('liveLCD').onclick=()=>{
+ largeLCD.putImageData(bitmap,0,0)
+ $('zoom').showModal()
+}
+$('closeZoom').onclick=()=>$('zoom').close()
 window.incoming=(type,v)=>{
+ if(type==='lcd')screenPackets(v)
  if(type==='frame')paint(v)
  if(type==='wheel' && hovered?.index===v[0])turnDial(v[0],hovered.steps(v[1],v[2],performance.now()))
  if(type==='shift'){shift=v;hint()}
  if(type==='offline'){
+   redrawing=false;hideScreen()
    hovered=null;post('hover')
    online=false;$('desk').inert=true;$('offline').hidden=false
-   $('offline').textContent=v?'USB MIDI found. Install ECLIPSE v0.2 for the live panel.':'Connect the FM-1 over USB for live control.'
+   $('offline').textContent=v?'USB MIDI found. Install ECLIPSE v0.3 for the live panel.':'Connect the FM-1 over USB for live control.'
    document.body.classList.remove('connected');$('link').textContent='Offline';$('audio').textContent='Audio · FM-1';$('gain').hidden=true
  }
  if(type==='notice')notice(v)
