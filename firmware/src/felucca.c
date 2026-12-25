@@ -1,3 +1,4 @@
+#define SOLSTICE 1
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* FELUCCA: one compilation unit (the HAL is header-only). Each file uses what the files above it

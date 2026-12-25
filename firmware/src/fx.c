@@ -1155,6 +1155,9 @@ static void mix_block(int32_t *out, uint32_t n)
     for (i = 0; i < NPART; i++)                         /* (one core: as 1.6) */
         mix_part(&trk[i], n);
 #endif
+#ifdef SOLSTICE
+    solar_render(mix_l, mix_r, send_r, n);
+#endif
     if (song.g[G_ROOM] || rm.on)
         room_block(mix_l, mix_r, send_r, n);            /* DIRGE: the room tone, with the tracks (no track's) */
     if (perf)

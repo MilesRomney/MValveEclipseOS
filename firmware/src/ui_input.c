@@ -1480,6 +1480,9 @@ static void ui_input(void)
     uint32_t lay, combo = 0, lytap, lkeys, glo, kq = 0;
     int32_t s, sel = 0, ks[4] = {0, 0, 0, 0};
     static uint32_t lock_ms;                            /* BPM LOCK: the last locked SELECT turn (fm1_ms | 1; 0 none) */
+#ifdef SOLSTICE
+    solar_home = ui.home && !ui.menu && !ui.confirm && !ui.layer && !name_on();
+#endif
     midi_take();                                        /* (MIDI IN notes: lights, SCREEN WAKE, AUTO SELECT's) */
     midi_pc_poll();                                     /* MIDI Program Change (before fm6_poll: a bank voice) */
     fm6_poll();                                         /* FM6: PTCH turned -> its patch */
@@ -1811,6 +1814,10 @@ static void ui_input(void)
             ui.hot_t = 40;
         }
         if (ui.home) {
+#ifdef SOLSTICE
+            solar_turn(k, s);
+            continue;
+#endif
             int16_t *vp;
             const param_desc_t *d = home_param(k, &vp);
             *vp = (int16_t)param_turn(d, *vp, accel(EN_K1 + k, s, d->fmt == F_ENUM ? 0 : d->max - d->min));

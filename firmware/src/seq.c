@@ -857,6 +857,13 @@ static void keyboard_block(void)
                     perf_key_press(k, 1);
                 continue;
             }
+#ifdef SOLSTICE
+            if (solar_home && !song.grid) {
+                solar_key(k);
+                kb_note[k] = KB_SILENT;
+                continue;
+            }
+#endif
             if (!mute && song.grid != 1u && ((kb_latched >> k | kb_latched >> (k + 27u)) & 1u)) {
                 latch_end(k);                     /* DIRGE: LATCH, the key's latched notes: this press ends them */
                 latch_end(k + 27u);

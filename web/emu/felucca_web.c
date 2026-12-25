@@ -1,3 +1,4 @@
+#define SOLSTICE 1
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
  * The design (the device clock driven by the audio the worklet asks for, the exports below, the saved
