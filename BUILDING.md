@@ -1,4 +1,4 @@
-# Building SOLSTICE
+# Building ECLIPSE
 
 SOLSTICE follows the DIRGE and Felucca build process. The
 output files keep Felucca's names.
@@ -17,7 +17,7 @@ Five engines are in a git submodule (`firmware/engines/`, [Felucca-Engines](http
 MIT), so clone with `--recurse-submodules`:
 
 ```
-git clone --recurse-submodules https://github.com/MilesRomney/MValveSolstice.git
+git clone --recurse-submodules https://github.com/MilesRomney/MValveEclipseOS.git
 ```
 
 In a clone made without it, run `git submodule update --init` once. GitHub's "Download ZIP" and the source archives
@@ -146,7 +146,7 @@ Say in the commit when a golden changes and why.
 
 ## Install
 
-The hosted DIRGE installer serves upstream firmware. Use only a verified local package after backing up. SOLSTICE has not been tested on hardware.
+The hosted DIRGE installer serves upstream firmware. Use only a verified local package after backing up. ECLIPSE is experimental and has limited hardware testing.
 
 From the command line (needs `pip3 install mido python-rtmidi`):
 

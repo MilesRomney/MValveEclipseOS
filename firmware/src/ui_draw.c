@@ -961,12 +961,14 @@ static void draw_columns(void)
     (void)motion_mask(song.sel, card_mot_mask);       /* (PLAY OFF: no scan) */
     if (ui.home) {
 #ifdef SOLSTICE
+        if (!solar_mode) {
         static const char *const labels[] = {"MASS","DRIFT","LIGHT","SPACE"};
         for (c = 0; c < 4; c++) {
             fmt_int(val, solar_knob[c]);
             draw_column(c, labels[c], val, "", VAL(c), solar_knob[c]*1000/127, ICON_NONE);
         }
         return;
+        }
 #endif
         for (c = 0; c < 4u; c++) {
             int16_t *vp;
@@ -1345,7 +1347,7 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"SOLSTICE", FELUCCA_VERSION, "on Felucca by", "H\xFCgelton Instruments"};
+static const char *const SPLASH_LINES[] = {"ECLIPSE", FELUCCA_VERSION, "on Felucca by", "H\xFCgelton Instruments"};
 /* a band of two lines, h tall, at y on the screen: the first line's top at ly; the two lines' capitals declared
  * against al0..al1 (mode: AL_V the band centred there, AL_B the last baseline on al1) */
 /* DIRGE: the square is the background inside a 2 px THEME frame (a coffin lid, not a card), the name in THEME, the
@@ -1581,6 +1583,22 @@ static void ui_draw(void)
 }
 static void ui_draw_page(uint32_t counting)
 {
+#ifdef SOLSTICE
+    if (solar_launch) {
+        if (!ui.force) return;
+        const char *names[] = {"SOLSTICE", "DIRGE", "FELUCCA"};
+        lcd_fill(0,0,240,240,T_BG);
+        draw_text_line(14,12,210,&AF_M,"ECLIPSE  /  OS",T_ACCENT,T_BG,0);
+        for (unsigned i=0;i<3;i++)
+            draw_text_line(18,52+34*i,204,&AF_M,names[i],solar_choice==i?T_BG:T_MID,
+                           solar_choice==i?T_ACCENT:T_BG,0);
+        draw_text_line(14,164,212,&AF_S,solar_choice ? "Loads sound on current track" : "Four drone banks",T_MID,T_BG,0);
+        draw_text_line(14,190,212,&AF_S,"SELECT turn    PLAY load",T_THEME,T_BG,0);
+        draw_text_line(14,210,212,&AF_S,"HOME cancel",T_MID,T_BG,0);
+        ui.force = 0;
+        return;
+    }
+#endif
     if (ui.uboot) {
         draw_uboot();
         draw_head();

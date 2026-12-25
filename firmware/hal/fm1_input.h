@@ -280,11 +280,21 @@ static void fm1_input_init(void)
         fm1_in.enc_prev[i] = fm1_in.enc_last[i] = 0xFF;   /* seeded by the first frame */
 }
 
+#ifdef ECLIPSE_LINK
+static volatile uint32_t ec_keys, ec_buttons, ec_hit_keys, ec_hit_buttons, ec_last, ec_monitor;
+#endif
 static void fm1__key(uint32_t id, uint32_t closed)
 {
     volatile uint8_t *c = &fm1_in.cnt[id];
     uint32_t note = id >= 14u, bit = note ? 1u << (id - 14u) : 1u << id;
     uint32_t on = ((note ? fm1_in.notes : fm1_in.buttons) & bit) != 0u;
+#ifdef ECLIPSE_LINK
+    if (ec_keys || ec_buttons || ec_monitor) {
+        if (FM1_INPUT_NOW() - ec_last > 600000u * FM1_TICKS_PER_US)
+            ec_keys = ec_buttons = ec_monitor = 0;
+        closed |= !!((note ? ec_keys : ec_buttons) & bit);
+    }
+#endif
     if (closed == on) {                            /* agrees with the state: start over */
         *c = 0;
         return;
@@ -294,6 +304,12 @@ static void fm1__key(uint32_t id, uint32_t closed)
     if (++*c < (on ? FM1_DEB_RELEASE : FM1_DEB_PRESS))
         return;
     *c = 0;
+#ifdef ECLIPSE_LINK
+    if (!on) {
+        if (note) ec_hit_keys |= bit;
+        else ec_hit_buttons |= bit;
+    }
+#endif
     if (note) {
         if (!on) {
             uint32_t d = FM1_INPUT_NOW() - fm1_in.note_t0[id - 14u];

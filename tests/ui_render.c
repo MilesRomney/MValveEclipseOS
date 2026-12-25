@@ -1650,7 +1650,7 @@ static void draw(int s)
     }
     if (s == S_SPLASH) {                          /* the power-on splash (main.c, before the UI): its lines, the version
                                                    * shown FELUCCA_VERSION (run_tests.sh: src/felucca.c's) */
-        static const char WANT[] = "SOLSTICE|" FELUCCA_VERSION "|on Felucca by|H\xFCgelton Instruments";   /* (DIRGE's) */
+        static const char WANT[] = "ECLIPSE|" FELUCCA_VERSION "|on Felucca by|H\xFCgelton Instruments";   /* (DIRGE's) */
         splash_seen[0] = 0;
         in_splash = 1;
         draw_splash();

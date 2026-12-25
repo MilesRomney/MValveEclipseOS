@@ -1472,6 +1472,9 @@ static void ui_notices(void)
     }
 }
 
+#ifdef SOLSTICE
+#include "eclipse_panel.h"
+#endif
 static void ui_input(void)
 {
     uint32_t pressed = fm1_input_edges(0), notes = fm1_input_note_edges(), now = fm1_ticks(), id, b, k;
@@ -1481,7 +1484,7 @@ static void ui_input(void)
     int32_t s, sel = 0, ks[4] = {0, 0, 0, 0};
     static uint32_t lock_ms;                            /* BPM LOCK: the last locked SELECT turn (fm1_ms | 1; 0 none) */
 #ifdef SOLSTICE
-    solar_home = ui.home && !ui.menu && !ui.confirm && !ui.layer && !name_on();
+    solar_home = !solar_mode && !solar_launch && ui.home && !ui.menu && !ui.confirm && !ui.layer && !name_on();
 #endif
     midi_take();                                        /* (MIDI IN notes: lights, SCREEN WAKE, AUTO SELECT's) */
     midi_pc_poll();                                     /* MIDI Program Change (before fm6_poll: a bank voice) */
@@ -1512,6 +1515,9 @@ static void ui_input(void)
         ui_message("KEPT");
     }
     home = btn_hold(&ui.home_t0, B_HOME, now, 1);
+#ifdef SOLSTICE
+    if (eclipse_input(home, pressed, now)) return;
+#endif
     rec = btn_hold(&ui.rec_t0, B_REC, now, 0);          /* (a tap; held, the REC layer: ui_layer.c) */
     save = btn_hold(&ui.save_t0, B_SAVE, now, !ui.menu && !ui.confirm);   /* held: UNDO (ui.c undo_swap) */
     layer_lock_input(pressed);                          /* (#83: a button closes a locked layer) */
@@ -1815,8 +1821,7 @@ static void ui_input(void)
         }
         if (ui.home) {
 #ifdef SOLSTICE
-            solar_turn(k, s);
-            continue;
+            if (!solar_mode) { solar_turn(k, s); continue; }
 #endif
             int16_t *vp;
             const param_desc_t *d = home_param(k, &vp);

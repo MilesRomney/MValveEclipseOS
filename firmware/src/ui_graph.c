@@ -2244,7 +2244,7 @@ static void draw_graph(void)
         return;
     }
 #ifdef SOLSTICE
-    if (ui.home) { solar_display(); return; }
+    if (ui.home && !solar_mode) { solar_display(); return; }
 #endif
     if (ui.home && home_tracks()) {                  /* MENU > HOME TRACKS (1.3) */
         draw_home_tracks();

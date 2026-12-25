@@ -16,12 +16,12 @@ jobs:
       AC79_SDK: ${{ github.workspace }}/sdk/ac79
       JIELI_TOOLCHAIN: /home/runner/.jieli/toolchain
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: true
       # pinned: the generated tables, fonts and samples (and so the golden renders) follow Python's float summation
       # and Pillow's rasteriser; tests/golden.txt was made with these (as GHOULBOX pins its own)
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       - name: Python packages (Pillow with libraqm for the UI fonts, fontTools)
@@ -38,12 +38,12 @@ jobs:
       - name: Firmware
         run: ./build.sh
       - name: Four-bank stress and keyboard test
-        run: sh tests/solstice.sh
+        run: sh tests/eclipse.sh
       - name: Bundle corresponding source including pinned engines
         run: git ls-files --recurse-submodules -z | tar --null -T - -czf build/source.tar.gz
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
-          name: solstice-experimental
+          name: eclipse-experimental
           path: |
             build/felucca.fwsc
             LICENSE

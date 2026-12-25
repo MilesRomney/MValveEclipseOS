@@ -36,7 +36,19 @@ static void audio_block(int32_t *out, uint32_t n)       /* mix (fx.c), then Q15 
     if (!scope_mix)                                     /* the HOME scope (SCOPE OUT): the music, before the click */
         for (i = 1; i < n; i += 2u)                     /* (MIX: fx.c mix_block took it) */
             scope_buf[scope_w++ & (SCOPE_N - 1u)] = (int16_t)out[2u * i];
-    click_render(out, n);                               /* the metronome (click.c): the DAC only, not USB */
+    click_render(out, n);
+#ifdef ECLIPSE_LINK
+    /* Mute only the local DAC after USB capture. Ramp over ~12 ms. */
+    static int32_t dac_gain = 512;
+    if (ec_monitor || dac_gain != 512) {
+        for (i=0; i<n; i++) {
+            if (ec_monitor) { if (dac_gain) --dac_gain; }
+            else if (dac_gain < 512) ++dac_gain;
+            out[2*i] = (out[2*i] * dac_gain) >> 9;
+            out[2*i+1] = (out[2*i+1] * dac_gain) >> 9;
+        }
+    }
+#endif                               /* the metronome (click.c): the DAC only, not USB */
     for (i = 0; i < n; i++) {
         out[2u * i] *= 1 << OUT_SHIFT;
         out[2u * i + 1u] *= 1 << OUT_SHIFT;

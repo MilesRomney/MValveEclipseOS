@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'">
+<title>Eclipse</title><link rel="stylesheet" href="panel.css"></head>
+<body>
+<header><span class="logo"></span><strong>ECLIPSE</strong><span class="rev">OS / 02</span>
+<nav><button id="studio" class="current">Instrument</button><button id="library">Firmware</button></nav>
+<span id="link">Waiting for FM-1</span><button id="audio" title="Monitor FM-1 USB audio on the built-in Mac speakers">Audio · FM-1</button>
+<input id="gain" type="range" min="0" max="100" value="24" hidden title="Mac monitor gain" aria-label="Mac monitor gain">
+<button id="help">⇧ Hints</button></header>
+<main>
+<section id="desk">
+<div class="toolbar"><span class="micro">LIVE PANEL</span><b id="context">FM-1</b><span class="spacer"></span>
+<span class="micro">INSTRUMENT</span><select id="mode" aria-label="Instrument"><option>SOLSTICE</option><option>DIRGE</option><option>FELUCCA</option></select><button id="release">Release all</button></div>
+<div class="top">
+<div class="case">
+<div class="upper">
+<div class="left"><div id="leftDials"></div><div id="oct"></div></div>
+<div class="bezel"><div id="lcd"><div id="head"></div><div id="lcdValues"></div><b id="lcdName">ECLIPSE</b><div id="lcdBanks"></div><div id="foot"></div></div></div>
+<div class="right"><div id="knobs"></div><div id="pads"></div></div>
+</div><div class="divider"><span>FM-1</span><i></i><small>USB • MIDI</small></div><div id="keyboard"></div>
+</div>
+<div class="sky">
+<canvas id="orbit"></canvas>
+<div class="title"><small id="eyebrow">01 / DRONE INSTRUMENT</small><h1 id="voice">Solstice</h1></div>
+<div id="stat"></div>
+<div id="telemetry"></div>
+<div class="effects"><label>Reverb<select id="reverb"><option>Room</option><option>Spring</option><option>Hall</option><option>Vault</option></select></label><label>Size<input id="size" type="range" max="127"><output id="sizeV"></output></label><button id="freeze">Freeze</button></div>
+</div></div>
+<div id="hint">Select a bank, then tap a pitch to latch it. Hold Shift for the key map.</div>
+<div class="striphead"><span class="micro">SOLSTICE / VOICE BANKS</span><span class="spacer"></span><span id="counter">0 sounding</span><button id="save">Save scene</button><select id="recall" aria-label="Recall saved scene"><option>Recall scene…</option></select></div>
+<div id="banks"></div>
+<div id="offline">Connect your FM-1 over USB to control ECLIPSE.</div>
+</section>
+<section id="shelf" hidden>
+<h1>Firmware library</h1><p>Integrated modes switch instantly. Installing a different firmware replaces ECLIPSE and can change saved data.</p>
+<div class="row"><button id="import">+ Import .fwsc</button><button id="folder">Show files</button><button id="backups">Show backups</button></div>
+<p id="progress"></p><div id="files"></div>
+<h2>Community instruments</h2><p>Open the project for its supported hardware and package. The installer accepts compatible Felucca-loader packages and verified stock V15. Back up with <a href="https://github.com/jvitkauskas/m-flasher">M-Flasher</a> before switching.</p>
+<div id="catalog"></div></section>
+</main>
+<dialog id="confirm"><h2 id="question"></h2><p id="detail"></p><input id="scene" placeholder="Scene name" maxlength="36"><div class="row"><button id="cancel">Cancel</button><button id="accept">Continue</button></div></dialog>
+<div id="toast" hidden></div>
+<script src="panel.js"></script></body></html>

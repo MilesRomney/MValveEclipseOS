@@ -1,61 +1,56 @@
-# SOLSTICE
+# ECLIPSE OS
 
-A four-bank drone instrument for the **M-VAVE FM-1**, inspired by the ELTA SOLAR 42F. Each bank holds a pitch while you tune the next one. A pair of drifting saws, a sub octave, an upper fifth and filtered noise move independently in each bank. The four orbits show the modulation cycles, from roughly 11 to 43 seconds.
+An instrument launcher and macOS control surface for the M-VAVE FM-1. The synth runs the audio engine. The Mac adds a live panel, per-bank controls, scene storage, optional USB monitoring and a local firmware library.
 
-![SOLSTICE HOME in the NIGHT palette, rendered by the firmware UI test](docs/solstice.png)
+**Experimental v0.2** · FM-1 only · Device identity `FM-1_602` · USB name `Felucca`
 
-**Experimental v0.1 · Hardware testing pending.** The host simulator exercises the digital signal path. Real-time headroom, physical controls, levels and the update and recovery paths still need validation on an FM-1. Back up the existing device before considering an update. The inherited DIRGE web installer targets upstream firmware.
+## Play without the Mac
 
-## First sound
+Hold **HOME for three seconds**. The ordinary settings menu appears first. Keep holding until ECLIPSE appears. Turn SELECT, then press PLAY to load or tap HOME to cancel.
 
-Start on HOME with the volume low. Count all keys from the left, including black keys. Press key 1, then key 8. Let the low C settle. Press key 2, then key 15 to add the fifth. Press key 3, then key 20 for the octave. Tap key 7 twice to sharpen that octave by two cents. Listen for the slow beating as the voices move past each other.
-
-| Physical keys | Function on HOME |
+| Mode | What it does |
 | --- | --- |
-| 1–4 · F3 through G♯3 | Select bank 1–4. The underline follows the selected bank. |
-| 5 · A3 | Release the selected bank. |
-| 6 and 7 · A♯3 and B3 | Tune down or up one cent per tap, within ±99 cents. |
-| 8–26 · C4 through F♯5 | Latch a pitch from C2 through F♯3. Tap the same pitch again to release it. |
-| 27 · G5 | Release all four banks. Reverb tails continue. |
+| SOLSTICE | Four independent, latched drone banks and an orbital display. The default at power-on. |
+| DIRGE | Loads the DRONE starting patch on the selected track and opens the regular four-track interface. |
+| FELUCCA | Loads the classic ANALOG starting patch on the selected track and opens the regular four-track interface. |
 
-| Knob | What changes across the four banks |
-| --- | --- |
-| Mass | Blends in the octave below and the fifth above. |
-| Drift | Widens the detuning and deepens slow pitch movement. |
-| Light | Opens the low-pass filter and brings up the breathing noise layer. |
-| Space | Sends more signal to the shared stereo reverb. |
+All three share a single firmware, mixer, project and effects. Changing to a different synth mode releases the drones and replaces the selected track's sound via the normal undo-aware loader. Save your work first. This is not multiboot. Other firmware distributions require an update and a restart.
 
-For a longer wash, open FX → REVERB, choose VAULT and try SIZE 110. At 127 the reverb freezes. Lower SIZE to let it decay. Return to HOME to control the banks.
+**First drone** — start with low volume. On SOLSTICE HOME tap the leftmost white key (F3), then the fifth white key (C4). Tap that pitch again to release. The highest white key (G5) releases all banks. A frozen reverb can keep ringing. [Full keyboard map](SOLSTICE.md).
 
-## Scope
+## Build and launch the Mac app
 
-The drones start off. They continue across page changes. The banks and four controls are session-only and separate from DIRGE's track presets, transport and project storage. The sequencer and external MIDI still address the original tracks. HOME takes over the regular keyboard and knob assignments. Existing button layers retain their shortcuts. The footer still names the underlying track. The fixed oscillator bank is digital and does not model the original instrument's analog circuitry.
-
-## Build and test
-
-Clone with the pinned synthesis engines. GitHub's source ZIP omits submodule contents.
+Use a recent macOS with Xcode Command Line Tools and Python 3.13. The companion is a Swift AppKit application with a local WebKit display, CoreMIDI and AVFoundation. No web server or network connection is needed to play.
 
 ```sh
-git clone --recurse-submodules https://github.com/MilesRomney/MValveSolstice.git
-cd MValveSolstice
+git clone --recurse-submodules https://github.com/MilesRomney/MValveEclipseOS.git
+cd MValveEclipseOS
 python3 -m venv build/venv
 . build/venv/bin/activate
-python3 -m pip install pillow fonttools numpy
-sh tests/solstice.sh
+python -m pip install mido python-rtmidi pillow fonttools numpy
+./companion/build.sh
+open build/Eclipse.app
 ```
 
-The test generates firmware tables, drives simulated key edges through the mixer, checks silence, tuning limits and releases, and runs 45 seconds with all controls at maximum. For the screen audit after generating the tables, run
+Keep the ad-hoc signed app in the checkout's build folder. The firmware installer uses that checkout's Python environment. The app connects to a single Felucca MIDI pair and checks for the ECLIPSE extension. Quit other MIDI editors while attached.
 
-```sh
-mkdir -p build/verify/ppm
-cc -DSOLSTICE -O1 -w -Ibuild/gen -Ifirmware/src -Itests tests/ui_render.c -lm -o build/verify-ui
-build/verify-ui build/verify
-```
+* **Panel** — click or hold buttons and keys, drag encoders vertically. Physical presses light up their counterparts. MASTER is a readout of the physical gain. The display reconstructs key status, page, track, DSP, tempo and SOLSTICE data from telemetry. It does not stream LCD pixels.
+* **Shift** — hold to reveal the SOLSTICE key map. Hover over a control for help or click Hints to keep the map visible.
+* **Banks** — select a pitch, toggle the bank and change fine tuning, level, stereo position, modulation speed, noise and filter offset. Mass, Drift, Light and Space affect the whole instrument. Freeze selects VAULT at infinite size. Click again to let it decay.
+* **Scenes** — save the four banks, macro controls, selection and reverb locally in the app. Recalling a scene can start sound. Wait for the settings to settle before playing. This does not back up a whole project or device.
+* **Audio** — click Audio · FM-1 to route the Felucca USB input to built-in Mac speakers. Allow microphone access when macOS asks. This is the permission for USB input. No microphone fallback or recording. The synth mutes its local DAC, including headphones, while monitoring is active. A lost heartbeat releases virtual keys and restores the DAC within about 600 ms. The hardware volume may affect USB level. The click is local only.
+* **Firmware** — import compatible .fwsc files or open the library folder. Packages are stored in ~/Library/Application Support/Eclipse/Firmware. Community projects are linked separately. Files in the local library are not redistributed here.
 
-The [firmware workflow](.github/workflows/ci.yml) uses the JieLi toolchain and bundled SDK files. See [build instructions](BUILDING.md). The package keeps the upstream filename `felucca.fwsc`. The [drone engine](firmware/src/solstice.h) runs before the shared effects and master stage. The [display](firmware/src/solar_display.h) reads its live state.
+## Backups and firmware
 
-## Credits and license
+Keep a full backup with its matching JSON metadata before a firmware change. [M-Flasher](https://github.com/jvitkauskas/m-flasher) can save and restore the whole flash. The app opens the default backup folder. It does **not** make an automatic backup before installing. Backups can contain factory calibration, pairing data and personal work. Keep them private.
 
-Forked from [sinscum/DIRGE](https://github.com/sinscum/DIRGE/tree/59cf4b1e3b1e6fe72408756176fde4ae5e6c48ed), built on Hügelton's [Felucca](https://github.com/hugelton/Felucca). [Upstream overview](DIRGE.md) · [Inherited controls](MANUAL.md) · [Credits](CREDITS.md).
+The installer asks for confirmation, checks the model and supported loader or stock V15 hash, and queries the identity after reboot. Loader compatibility does not establish trust or guarantee a particular mod will work. Only install packages from trusted sources. Keep power and USB connected. Third-party firmware can overwrite settings, remove the live panel and require its own recovery procedure. Use a full matching backup for exact restoration.
 
-[GPL-3.0-only](LICENSE) with [third-party licenses](LICENSING.md). SOLSTICE is an independent community project.
+[Build the firmware](BUILDING.md) · [USB protocol](companion/PROTOCOL.md) · [Upstream controls](MANUAL.md) · [CI](https://github.com/MilesRomney/MValveEclipseOS/actions)
+
+After generating the headers, run `sh tests/eclipse.sh` to exercise the audio path, 3-second launcher, normal settings hold, mode selection and cancellation. The [SOLSTICE UI audit](SOLSTICE.md) is also available.
+
+## Lineage
+
+Built on [MValveSolstice](https://github.com/MilesRomney/MValveSolstice), [DIRGE](https://github.com/sinscum/DIRGE) and [Felucca](https://github.com/hugelton/Felucca). Independent community project. [GPL-3.0-only](LICENSE) with [third-party terms](LICENSING.md) and [credits](CREDITS.md).

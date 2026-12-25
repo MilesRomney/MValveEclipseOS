@@ -858,6 +858,7 @@ static void keyboard_block(void)
                 continue;
             }
 #ifdef SOLSTICE
+            if (solar_launch) { kb_note[k] = KB_SILENT; continue; }
             if (solar_home && !song.grid) {
                 solar_key(k);
                 kb_note[k] = KB_SILENT;
