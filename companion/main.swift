@@ -216,11 +216,12 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKScriptMessageH
         } else if releaseAttempts>0 {
             midi.send([6]); releaseAttempts-=1
             if releaseAttempts==0 {emit("notice","Release sent. Check the bank lights.")}
-        } else if !queue.isEmpty {midi.send(queue.removeFirst())}
-        else if tick>=lcdNext {
+        } else if tick>=lcdNext && (queue.isEmpty || tick-lcdNext>=16) {
+            // A busy FM-1 can miss single requests during LCD DMA or USB audio.
+            // Keep several renewal opportunities inside the 2.4 s lease.
             midi.send([lcdReset ? 2 : 1],command:111)
-            lcdReset=false;lcdNext=tick+32
-        }
+            lcdReset=false;lcdNext=tick+8
+        } else if !queue.isEmpty {midi.send(queue.removeFirst())}
         if tick%8==0 {emit("audio",audio.live ? "mac" : audio.requested ? "starting" : "device")}
     }
     func windowDidResignKey(_ notification:Notification){reset();emit("shift",false)}

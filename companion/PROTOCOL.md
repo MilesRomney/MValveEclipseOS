@@ -38,7 +38,7 @@ Buttons from bit zero are FX, SCL, ENV, LFO, EDIT, GLO, HOME, SAVE, ARP, SEQ, PL
     F0 7D 46 4C 6F op F7
     F0 7D 46 4C 6F sequence reset [bytes...] F7
 
-The Mac requests a full refresh with op 2 and renews with op 1 every ~770 ms in spare edit slots. The device stops capturing after 2.4 seconds without renewal. Sequence increments modulo 128, including empty keepalives. Reset 1 starts a new image with black pixels, a zeroed palette and no unfinished drawing. Reset 0 continues the stream. Discard incomplete state and request a refresh on a sequence gap or invalid data.
+The Mac requests a full refresh with op 2 and renews with op 1 every ~192 ms in spare edit slots, allowing up to ~576 ms during continuous editing. The device stops capturing after 2.4 seconds without renewal. Sequence increments modulo 128, including empty keepalives. Reset 1 starts a new image with black pixels, a zeroed palette and no unfinished drawing. Reset 0 continues the stream. Discard incomplete state and request a refresh on a sequence gap or invalid data.
 
 The firmware observes LCD writes, suppresses unchanged strips and queues compressed bytes in 16 KiB. USB packets carry up to 88 bytes of the stream, split at any byte. The main loop retries a full redraw on overflow. The audio interrupt does no encoding.
 

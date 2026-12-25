@@ -264,7 +264,7 @@ function screenPackets(packets){
   dirty ||= packet.length>2 || packet[1]===1
  }
  clearTimeout(lcdTimeout)
- lcdTimeout=setTimeout(()=>{hideScreen();post('redraw')},2800)
+ lcdTimeout=setTimeout(()=>{hideScreen();post('redraw')},3800)
  if(!dirty)return
  screenLCD.rgba(bitmap.data)
  smallLCD.putImageData(bitmap,0,0)
