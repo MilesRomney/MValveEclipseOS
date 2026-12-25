@@ -34,7 +34,7 @@ open build/Eclipse.app
 
 Keep the ad-hoc signed app in the checkout's build folder. The firmware installer uses that checkout's Python environment. The app connects to a single Felucca MIDI pair and checks for the ECLIPSE extension. Quit other MIDI editors while attached.
 
-* **Panel** — click or hold buttons and keys, drag encoders vertically. Physical presses light up their counterparts. MASTER is a readout of the physical gain. The display reconstructs key status, page, track, DSP, tempo and SOLSTICE data from telemetry. It does not stream LCD pixels.
+* **Panel** — click or hold buttons and keys, scroll up or down over any knob, or drag vertically. Physical presses light up their counterparts. The knob at MASTER controls Mac monitoring gain. Its tooltip shows the physical gain, which remains under hardware control. The display reconstructs key status, page, track, DSP, tempo and SOLSTICE data from telemetry. It does not stream LCD pixels.
 * **Shift** — hold to reveal the SOLSTICE key map. Hover over a control for help or click Hints to keep the map visible.
 * **Banks** — select a pitch, toggle the bank and change fine tuning, level, stereo position, modulation speed, noise and filter offset. Mass, Drift, Light and Space affect the whole instrument. Freeze selects VAULT at infinite size. Click again to let it decay.
 * **Scenes** — save the four banks, macro controls, selection and reverb locally in the app. Recalling a scene can start sound. Wait for the settings to settle before playing. This does not back up a whole project or device.

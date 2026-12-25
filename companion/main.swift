@@ -93,6 +93,7 @@ final class Monitor:NSObject,AVCaptureAudioDataOutputSampleBufferDelegate {
     let queue=DispatchQueue(label:"Eclipse.monitor")
     var last=Date.distantPast
     var requested=false
+    var gain:Float=0.24
     func captureOutput(_ output:AVCaptureOutput,didOutput sampleBuffer:CMSampleBuffer,from connection:AVCaptureConnection) {
         if CMSampleBufferGetNumSamples(sampleBuffer)>0 { DispatchQueue.main.async {self.last=Date()} }
     }
@@ -121,7 +122,7 @@ final class Monitor:NSObject,AVCaptureAudioDataOutputSampleBufferDelegate {
                 self.session.addOutput(o)
             }
             self.preview.outputDeviceUniqueID=uid
-            self.preview.volume=0.24
+            self.preview.volume=self.gain
             self.session.startRunning()
             DispatchQueue.main.asyncAfter(deadline:.now()+2){
                 if self.requested && !self.live {self.stop();done("No USB audio received. Check the FM-1 connection.")}
@@ -135,6 +136,7 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKScriptMessageH
     let midi=Link(), audio=Monitor()
     var last=Date.distantPast, tick=0, ready=false, installing=false
     var keys=0, buttons=0, releaseAttempts=0
+    var hoveredDial:Int?
     var visibleFrame=[UInt8]()
     var rendered=Date.distantPast
     var queue=[[UInt8]]()
@@ -172,6 +174,16 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKScriptMessageH
         }
         NSEvent.addLocalMonitorForEvents(matching:.flagsChanged){ [weak self] e in
             self?.emit("shift",e.modifierFlags.contains(.shift)); return e
+        }
+        // Consume scroll only inside a dial. Trackpad inertia must never spin
+        // a preset selector after the user's fingers leave the trackpad.
+        NSEvent.addLocalMonitorForEvents(matching:.scrollWheel){ [weak self] event in
+            guard let self=self, event.window === self.window, self.active,
+                  let dial=self.hoveredDial, !event.modifierFlags.contains(.control) else{return event}
+            if event.momentumPhase.isEmpty && event.scrollingDeltaY != 0 {
+                self.emit("wheel",[dial,event.scrollingDeltaY,event.hasPreciseScrollingDeltas] as [Any])
+            }
+            return nil
         }
         let t=Timer(timeInterval:0.024,repeats:true){ [weak self] _ in self?.pump() }
         RunLoop.main.add(t,forMode:.common)
@@ -220,10 +232,21 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKScriptMessageH
                 let prefix=bytes.prefix(a[0]==3 ? 3 : 2)
                 queue.removeAll{$0.starts(with:prefix)}
             }
-            if queue.count<80 {queue.append(bytes)}
+            // Merge fast relative turns rather than playing a backlog of
+            // stale detents after the user stopped scrolling.
+            if bytes.count==3, bytes[0]==1, let tail=queue.last,
+               tail.count==3, tail[0]==1, tail[1]==bytes[1] {
+                queue.removeLast()
+                let sum=Int(tail[2])+Int(bytes[2])-128
+                let cap=bytes[1]<3 ? 1 : 20
+                if sum != 0 {queue.append([1,bytes[1],UInt8(64+min(cap,max(-cap,sum)))])}
+            } else if queue.count<80 {queue.append(bytes)}
         case "audio" where active:
             if audio.requested {audio.stop()} else {audio.start{self.emit("notice",$0)}}
-        case "gain" where a.count==1: audio.preview.volume=Float(min(100,max(0,a[0])))/100
+        case "hover": hoveredDial=a.first
+        case "gain" where a.count==1:
+            audio.gain=Float(min(100,max(0,a[0])))/100
+            if audio.requested {audio.preview.volume=audio.gain}
         case "import": addFile()
         case "install": if let name=m["v"] as? String {install(name)}
         case "folder": NSWorkspace.shared.open(library)

@@ -96,3 +96,5 @@ dialog{border:1px solid #525151;background:#222324;border-radius:13px;padding:23
 dialog::backdrop{background:#090909aa}dialog .row{justify-content:end;margin-top:14px}
 #scene{width:100%}
 @media(max-width:1060px){.rev{display:none}.bank{padding:9px}.effects{gap:5px}.banktop{gap:3px}#stat{font-size:9px}.effects select{min-width:65px}header{gap:6px}nav{margin:0}}
+.dial:hover i{box-shadow:0 0 0 1px var(--gold),0 0 10px #ffa95f55}
+.dial:hover small{color:var(--gold)}

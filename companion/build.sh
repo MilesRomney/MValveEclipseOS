@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 app="$PWD/build/Eclipse.app"
 mkdir -p "$app/Contents/"{MacOS,Resources}
-cp companion/{index.html,panel.js,panel.css} "$app/Contents/Resources/"
+cp companion/{index.html,dials.js,panel.js,panel.css} "$app/Contents/Resources/"
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

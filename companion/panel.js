@@ -26,7 +26,7 @@ function hint(){
   document.body.classList.toggle('hints',show);$('help').classList.toggle('current',show)
   const home=d?.[16],launch=d?.[2]
   $('hint').textContent=show && focusHint ? focusHint : launch?'Turn SELECT to choose an instrument. PLAY loads it. HOME cancels.':home?
-  (show?'I–IV select a bank · Off releases it · − / + tune cents · Pitches latch · All releases every bank':'Select a bank, then tap a pitch to latch it. Hold Shift for the key map.'):'Hold HOME for 3 seconds to open ECLIPSE. Drag knobs vertically to turn them.'
+  (show?'I–IV select a bank · Off releases it · − / + tune cents · Pitches latch · All releases every bank':'Select a bank, then tap a pitch to latch it. Scroll over knobs to adjust. Hold Shift for the key map.'):'Hold HOME for 3 seconds to open ECLIPSE. Scroll over a knob or drag vertically to turn it.'
   all('#keyboard button').forEach(b=>{
     const i=+b.dataset.n
     b.textContent=show&&home?solarLabels[i]:printed[i]
@@ -66,27 +66,64 @@ for(const black of [true,false]){
  let col=0
  printed.forEach((s,i)=>{if(!s.includes('♯'))col++;if(black===s.includes('♯'))pad(row,i,s,true,col)})
 }
+const targets=micro.map(dialTarget)
+let hovered=null
+function renderDial(i){
+ const v=i===-1?Number($('gain').value):i>=3&&d[16]?targets[i-3].read(d[15+i],performance.now()):null
+ const dial=$('dial'+i)
+ dial.style.setProperty('--r',(v==null?angle[i]:v*270/(i<0?100:127)-135)+'deg')
+ if(i>=3)dial.lastChild.textContent=d[16]?micro[i-3]:'Knob '+(i-2)
+ if(i===-1){
+   dial.lastChild.textContent='Mac '+v+'%'
+   dial.title=dial.dataset.tip='Mac monitoring gain · Physical MASTER '+Math.round(d[14]*100/127)+'%'
+ }
+}
+function turnDial(i,steps){
+ if(!online || !steps || $('confirm').open || $('desk').hidden)return
+ if(i===-1){
+   const gain=$('gain')
+   gain.value=Math.max(0,Math.min(100,Number(gain.value)+steps))
+   post('gain',[Number(gain.value)])
+ }else if(i>=3 && d[16]){
+   const t=targets[i-3],now=performance.now()
+   cmd(2,i-3,t.write(t.read(d[15+i],now)+steps,now))
+ }else{
+   const delta=Math.max(-20,Math.min(20,steps))
+   cmd(1,i,64+delta);angle[i]+=12*delta
+ }
+ renderDial(i)
+}
 function knob(i,label,tip){
  const a=document.createElement('div');a.className='dial';a.id='dial'+i
  a.innerHTML='<i></i><small>'+label+'</small>';a.title=a.dataset.tip=tip
  $(i<3?'leftDials':'knobs').append(a)
- if(i<0){a.style.cursor='default';return}
- let from,px,amount
+ let from,amount
+ a.onpointerenter=()=>{
+   hovered={index:i,steps:wheelSteps(i)}
+   post('hover',[i])
+ }
+ a.onpointerleave=()=>{
+   if(hovered?.index===i){hovered=null;post('hover')}
+ }
+ // A scroll before the initial hover handshake can still reach WebKit.
+ a.addEventListener('wheel',e=>{
+   if(!online || e.ctrlKey || !e.deltaY)return
+   e.preventDefault()
+   const steps=hovered?.index===i?hovered.steps:wheelSteps(i)
+   turnDial(i,steps(-e.deltaY,e.deltaMode===0,performance.now()))
+ },{passive:false})
  a.onpointerdown=e=>{
-   if(!online)return
-   a.setPointerCapture(e.pointerId);from=e.clientY;amount=0;px=d[15+i]
+   if(!online || e.button!==0)return
+   a.setPointerCapture(e.pointerId);from=e.clientY;amount=0
  }
  a.onpointermove=e=>{
    if(!a.hasPointerCapture(e.pointerId))return
-   const v=Math.round((from-e.clientY)/(i<3?9:2))
-   if(amount===v)return
-   if(i>=3 && d[16]) cmd(2,i-3,Math.max(0,Math.min(127,px+v)))
-   else {cmd(1,i,64+Math.max(-20,Math.min(20,v-amount)));angle[i]+=12*(v-amount)}
-   amount=v
+   const v=Math.round((from-e.clientY)/(i>=0&&i<3?9:2))
+   turnDial(i,v-amount);amount=v
  }
 }
 knob(0,'Select','Drag vertically to turn SELECT. In the launcher this moves the highlight.')
-knob(-1,'Master','Hardware master level. Use the FM-1 volume knob.')
+knob(-1,'Mac gain','Mac speaker monitoring gain')
 knob(2,'Presets','Select a track preset')
 knob(1,'Algo','Select the active track')
 micro.forEach((s,i)=>knob(i+3,s,['Sub octave and upper fifth','Detuning and pitch movement','Filter brightness','Reverb send'][i]))
@@ -141,11 +178,7 @@ function paint(f){
    b.classList.toggle('held',!!(ks&(1<<i)));b.classList.toggle('sel',!!d[16]&&i===sel)
    b.classList.toggle('lit',!!d[16]&&!!n&&i===7+d[23+10*sel])
  })
- for(let i=-1;i<7;i++){
-   const k=$('dial'+i),v=i===-1?d[14]:i>=3&&d[16]?d[15+i]:null
-   k.style.setProperty('--r',(v==null?angle[i]:v*270/127-135)+'deg')
-   if(i>=3)k.lastChild.textContent=d[16]?micro[i-3]:'Knob '+(i-2)
- }
+ for(let i=-1;i<7;i++)renderDial(i)
  for(let j=0;j<4;j++){
    const off=22+10*j, on=!!d[off],bank=$('bank'+j),led=bank.querySelector('.led'),p=bank.querySelector('select')
    bank.classList.toggle('sel',j===sel);led.classList.toggle('on',on);led.textContent=on?'On':'Off';led.disabled=!!mode
@@ -171,7 +204,7 @@ $('freeze').onclick=()=>{
  else {frozenSize=Math.min(126,d[63]);cmd(7,0,3);cmd(7,1,127)}
 }
 $('audio').onclick=()=>post('audio')
-$('gain').oninput=e=>post('gain',[+e.target.value])
+$('gain').oninput=e=>{post('gain',[+e.target.value]);if(d)renderDial(-1)}
 for(const x of ['studio','library'])$(x).onclick=()=>{
  if(x==='library')post('refresh');$('desk').hidden=x==='library';$('shelf').hidden=x!=='library'
  $('studio').classList.toggle('current',x==='studio');$('library').classList.toggle('current',x==='library')
@@ -208,15 +241,16 @@ $('recall').onchange=e=>{
 }
 window.incoming=(type,v)=>{
  if(type==='frame')paint(v)
+ if(type==='wheel' && hovered?.index===v[0])turnDial(v[0],hovered.steps(v[1],v[2],performance.now()))
  if(type==='shift'){shift=v;hint()}
  if(type==='offline'){
+   hovered=null;post('hover')
    online=false;$('desk').inert=true;$('offline').hidden=false
    $('offline').textContent=v?'USB MIDI found. Install ECLIPSE v0.2 for the live panel.':'Connect the FM-1 over USB for live control.'
    document.body.classList.remove('connected');$('link').textContent='Offline';$('audio').textContent='Audio · FM-1';$('gain').hidden=true
  }
  if(type==='notice')notice(v)
  if(type==='audio'){
-  if(v==='starting')$('gain').value=24
   $('audio').textContent='Audio · '+({mac:'Mac',device:'FM-1',starting:'Starting…'}[v])
   $('audio').classList.toggle('current',v==='mac');$('gain').hidden=v!=='mac'
  }

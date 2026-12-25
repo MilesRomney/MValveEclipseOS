@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: GPL-3.0-only
+const assert=require('node:assert/strict')
+const {wheelSteps,dialTarget}=require('../companion/dials.js')
+for(let i=-1;i<=6;i++){
+ const read=wheelSteps(i)
+ assert.equal(read(1,false,0),1)
+ assert.equal(read(-1,false,5),-1)
+ const unit=i>=0&&i<3?24:8
+ assert.equal(read(unit/2,true,20),0)
+ assert.equal(read(unit/2,true,24),1)
+ assert.equal(read(-unit/2,true,26),0)
+ assert.equal(read(-unit/2,true,230),0)
+ assert.equal(read(unit/2,true,240),0)
+ assert.equal(read(-unit,true,250),-1)
+ assert.equal(read(300,true,260),unit===8?5:1)
+}
+const target=dialTarget()
+assert.equal(target.write(75,1),75)
+assert.equal(target.write(target.read(74,5)+1,5),76)
+assert.equal(target.read(75,15),76)
+assert.equal(target.read(76,25),76)
+assert.equal(target.read(77,50),77)
+assert.equal(target.write(-4,90),0)
+assert.equal(target.write(150,100),127)
+assert.equal(target.read(110,400),110)
+console.log('PASS: eight knobs, mouse and trackpad, reversal, idle reset, range and USB latency')
