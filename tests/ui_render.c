@@ -982,7 +982,15 @@ static void setup(int s)
     memset(drum_mute, 0, sizeof drum_mute);          /* (1.4.1: no DRUM lane muted) */
     switch (s) {
     case S_HOME: song.octave = 2; song.rec = 1; usb.config = 1; break;
-    case S_HOME_IDLE: song.playing = 0; song.batt_raw = 570; ui.hot_col = 1; ui.hot_t = 30; break;
+    case S_HOME_IDLE:
+#ifdef SOLSTICE
+        for (unsigned bank = 0; bank < 4; bank++) {
+            solar[bank].on = 1;
+            solar[bank].key = (uint8_t[]){0,7,12,14}[bank];
+            solar[bank].orbit = (1u+bank*5u)<<28;
+        }
+#endif
+        song.playing = 0; song.batt_raw = 570; ui.hot_col = 1; ui.hot_t = 30; break;
     case S_MESSAGE: ui_say("LOADED ", "07 A VERY LONG PATTERN NAME"); break;
     case S_MESSAGE_KEY: ui_message("[SAVE] HOLD TO UNDO"); break;            /* a message with a keycap */
     case S_MESSAGE_NOFILE:                          /* a missing sample (ui_input.c sample_notice): USR2 */
@@ -1642,7 +1650,7 @@ static void draw(int s)
     }
     if (s == S_SPLASH) {                          /* the power-on splash (main.c, before the UI): its lines, the version
                                                    * shown FELUCCA_VERSION (run_tests.sh: src/felucca.c's) */
-        static const char WANT[] = "DIRGE|" FELUCCA_VERSION "|on Felucca by|H\xFCgelton Instruments";   /* (DIRGE's) */
+        static const char WANT[] = "SOLSTICE|" FELUCCA_VERSION "|on Felucca by|H\xFCgelton Instruments";   /* (DIRGE's) */
         splash_seen[0] = 0;
         in_splash = 1;
         draw_splash();

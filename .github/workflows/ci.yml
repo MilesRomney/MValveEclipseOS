@@ -39,8 +39,17 @@ jobs:
         run: ./build.sh
       - name: Four-bank stress and keyboard test
         run: sh tests/solstice.sh
+      - name: Bundle corresponding source including pinned engines
+        run: git ls-files --recurse-submodules -z | tar --null -T - -czf build/source.tar.gz
       - uses: actions/upload-artifact@v4
         with:
           name: solstice-experimental
-          path: build/felucca.fwsc
+          path: |
+            build/felucca.fwsc
+            LICENSE
+            LICENSES/
+            LICENSING.md
+            README.md
+            CREDITS.md
+            build/source.tar.gz
           if-no-files-found: error

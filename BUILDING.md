@@ -1,6 +1,6 @@
-# Building DIRGE
+# Building SOLSTICE
 
-DIRGE builds exactly as Felucca does (this is Felucca's guide, with DIRGE's names, links and tests). The
+SOLSTICE follows the DIRGE and Felucca build process. The
 output files keep Felucca's names.
 
 The build makes three files in `build/`:
@@ -17,11 +17,11 @@ Five engines are in a git submodule (`firmware/engines/`, [Felucca-Engines](http
 MIT), so clone with `--recurse-submodules`:
 
 ```
-git clone --recurse-submodules https://github.com/sinscum/DIRGE.git
+git clone --recurse-submodules https://github.com/MilesRomney/MValveSolstice.git
 ```
 
 In a clone made without it, run `git submodule update --init` once. GitHub's "Download ZIP" and the source archives
-it adds to a release leave `firmware/engines/` empty; each release also has `felucca-X.Y.Z-source.tar.gz`, the whole
+it adds to a release leave `firmware/engines/` empty. Upstream releases may also have `felucca-X.Y.Z-source.tar.gz`, the whole
 source with the submodule's files in it. The build stops with "firmware/engines is empty" when they are missing.
 
 ## Prerequisites (macOS)
@@ -113,9 +113,7 @@ python3 -m http.server -d build/emu 8790     # open http://localhost:8790/
 `web/emu/felucca_web.c` builds the firmware's sources as the host tests do, against a simulated FM-1, and
 Emscripten compiles it to WebAssembly (`build/emu/felucca.wasm`, with `index.html`, `worklet.js` and the font in `fonts/`). The page
 keeps the flash's storage sectors (projects, user presets, settings) in the browser. Not emulated: USB (audio,
-MIDI out, the editor, updates), TRS MIDI and the user sample slots. DIRGE's site has it at its root, in DIRGE's
-dead-channel room with a live oscilloscope: <https://sinscum.github.io/DIRGE/>. CI builds it in Emscripten's
-`emscripten/emsdk:3.1.74` image.
+MIDI out, the editor, updates), TRS MIDI and the user sample slots.
 
 ## Tests
 
@@ -143,13 +141,12 @@ does the same for the cost files.
 
 DIRGE's own tests run in the same suite: its DSP (`tests/dirge/run.sh` against `tests/dirge/golden.txt`; after an
 intended change `UPDATE=1`) and the J_DIRGE renders in `tests/regress.c` (DRONE, TAPE, ROOM, WEAR, VAULT, the
-scales, the scenes, KEYS). `REGRESS_WAV=dir` writes those renders as WAV files to listen to; CI uploads them.
+scales, the scenes, KEYS). `REGRESS_WAV=dir` writes those renders as WAV files to listen to.
 Say in the commit when a golden changes and why.
 
 ## Install
 
-Use the web installer in Chrome or Edge:
-<https://sinscum.github.io/DIRGE/webapp/installer/>. It installs the package CI built from `main`.
+The hosted DIRGE installer serves upstream firmware. Use only a verified local package after backing up. SOLSTICE has not been tested on hardware.
 
 From the command line (needs `pip3 install mido python-rtmidi`):
 
